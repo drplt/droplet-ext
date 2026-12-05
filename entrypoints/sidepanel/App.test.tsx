@@ -24,7 +24,7 @@ const textJob = (status: JobState['status']): JobState => ({
 });
 
 /** Connects the panel to a fake background; `emit` pushes updates to it. */
-const renderApp = async (initial: PanelUpdate) => {
+const renderApp = async (initial: PanelUpdate, tab = TAB) => {
   const listeners: ((update: PanelUpdate) => void)[] = [];
   const emit = (update: PanelUpdate) => {
     act(() => {
@@ -33,7 +33,7 @@ const renderApp = async (initial: PanelUpdate) => {
       });
     });
   };
-  vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([TAB] as never);
+  vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([tab] as never);
   const sent: PanelCommand[] = [];
   vi.spyOn(fakeBrowser.runtime, 'connect').mockImplementation((() => ({
     onMessage: { addListener: (listener: (update: PanelUpdate) => void) => listeners.push(listener) },
@@ -57,6 +57,18 @@ const completeLoad = () =>
   });
 
 describe('App', () => {
+  it('offers Snippets on any Droplet page, even while another tool’s job runs', async () => {
+    await renderApp(state(textJob('running')), { ...TAB, url: 'https://app.droplet.io/home' });
+    await userEvent.click(screen.getByRole('tab', { name: 'Snippets' }));
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'panel-snippets');
+    expect(await screen.findByRole('button', { name: 'New snippet' })).toBeInTheDocument();
+    // Snippets runs no job, so a running search doesn't block it.
+    expect(screen.queryByText(/A text search is running in this tab/)).not.toBeInTheDocument();
+    // Snippets is last, so arrow keys wrap from it to the first tool.
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Find text (running)' })).toHaveFocus();
+  });
+
   it('moves between tools with the arrow keys, keeping one tab stop', async () => {
     await renderApp(state(null));
     const findText = screen.getByRole('tab', { name: 'Find text' });
@@ -71,7 +83,7 @@ describe('App', () => {
     expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'panel-findById');
 
     await userEvent.keyboard('{End}');
-    expect(screen.getByRole('tab', { name: 'Compare' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Snippets' })).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByRole('tab', { name: 'Find text' })).toHaveFocus();
   });

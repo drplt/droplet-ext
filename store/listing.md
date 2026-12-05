@@ -26,6 +26,10 @@ submission or packet template.
 edited, and what changed in the workflow, visibility, notifications and other settings. Open the comparison as a
 report and save it as a PDF or CSV to share.
 
+**Snippets** — Save code you use often and copy it into a form's code editor with one click, from any Droplet page.
+Filter them by name or code, and export or import them as a JSON file to share with your team. Snippets stay in your
+browser.
+
 Jump straight to any result on the current page, or open it in a new tab.
 
 The Droplet Admin Extension works with your existing Droplet sign-in and respects your role's permissions. It does not collect

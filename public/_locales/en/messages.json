@@ -782,5 +782,175 @@
   },
   "compareListUpdated": {
     "message": "Version list updated."
+  },
+  "tabSnippets": {
+    "message": "Snippets"
+  },
+  "snippetsIntro": {
+    "message": "Save code you use often, then copy it into a form’s code editor. Snippets are kept in this browser only; use Export and Import to move or share them."
+  },
+  "snippetsHeading": {
+    "message": "Saved snippets"
+  },
+  "snippetsEmpty": {
+    "message": "No snippets yet. Choose New snippet to save one."
+  },
+  "snippetNew": {
+    "message": "New snippet"
+  },
+  "snippetNewHeading": {
+    "message": "New snippet"
+  },
+  "snippetEditHeading": {
+    "message": "Edit snippet"
+  },
+  "snippetNameLabel": {
+    "message": "Name"
+  },
+  "snippetNamePlaceholder": {
+    "message": "e.g. Signature block"
+  },
+  "snippetCodeLabel": {
+    "message": "Code"
+  },
+  "snippetSave": {
+    "message": "Save snippet"
+  },
+  "snippetCopy": {
+    "message": "Copy"
+  },
+  "snippetCopied": {
+    "message": "Copied"
+  },
+  "snippetEdit": {
+    "message": "Edit"
+  },
+  "snippetDelete": {
+    "message": "Delete"
+  },
+  "snippetDeleteConfirm": {
+    "message": "Delete “$NAME$”?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "snippetCopiedAnnouncement": {
+    "message": "Copied “$NAME$”. Paste it into the code editor.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "snippetSavedAnnouncement": {
+    "message": "Saved “$NAME$”.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "snippetDeletedAnnouncement": {
+    "message": "Deleted “$NAME$”.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "snippetCopyFailed": {
+    "message": "Couldn’t copy to the clipboard. Select the code and copy it yourself."
+  },
+  "snippetSaveFailed": {
+    "message": "Couldn’t save your snippets. Try again."
+  },
+  "snippetCancel": {
+    "message": "Cancel"
+  },
+  "snippetImport": {
+    "message": "Import"
+  },
+  "snippetExport": {
+    "message": "Export"
+  },
+  "snippetExported": {
+    "message": "Downloading $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "snippetImported": {
+    "message": "Imported $COUNT$ snippets.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "snippetImportedOne": {
+    "message": "Imported 1 snippet."
+  },
+  "snippetImportNothingNew": {
+    "message": "Nothing new to import: every snippet in that file is already saved."
+  },
+  "snippetImportSkipped": {
+    "message": "Skipped $COUNT$ already saved.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "snippetImportIgnored": {
+    "message": "Ignored $COUNT$ without a name or code.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "snippetImportInvalid": {
+    "message": "That file isn’t a snippets export. Choose a .json file exported from Snippets."
+  },
+  "snippetImportEmpty": {
+    "message": "That file has no snippets in it."
+  },
+  "snippetImportTooMany": {
+    "message": "That file has more than 500 snippets. Split it into smaller files."
+  },
+  "snippetImportTooLarge": {
+    "message": "That file is too large to import. The limit is 1 MB."
+  },
+  "snippetImportFailed": {
+    "message": "Couldn’t import that file. Try again."
+  },
+  "snippetFilterLabel": {
+    "message": "Filter"
+  },
+  "snippetFilterPlaceholder": {
+    "message": "Name or code"
+  },
+  "snippetFilterCount": {
+    "message": "$SHOWN$ of $TOTAL$ snippets",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "snippetFilterNone": {
+    "message": "No snippets match “$QUERY$”.",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
   }
 }
