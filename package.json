@@ -48,7 +48,7 @@
     "@vitest/coverage-v8": "^5.1.1",
     "@wxt-dev/module-react": "^1.2.2",
     "jsdom": "^31.0.1",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.6.3",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2009",
