@@ -8,6 +8,7 @@ import type { JobState } from '@/lib/messages';
 import { isDropletAppUrl } from '@/lib/env';
 import { t } from '@/lib/i18n';
 
+import { CodeSnippets } from './components/CodeSnippets';
 import { CompareVersions } from './components/CompareVersions';
 import { DropletMark } from './components/DropletMark';
 import { FindById } from './components/FindById';
@@ -19,23 +20,33 @@ import { AnnounceContext, useAnnouncement } from './hooks/useAnnouncement';
 import { useJob } from './hooks/useJob';
 import { TabReloadContext, useTabReloadFlow } from './hooks/useTabReload';
 
-type Tool = JobState['request']['kind'];
+/** Tools that run a job in the tab. */
+type JobTool = JobState['request']['kind'];
+/** Snippets runs no job: it only reads and writes the extension's own storage. */
+type Tool = 'snippets' | JobTool;
 
-const TOOLS: Tool[] = ['findText', 'findById', 'compareVersions'];
+const TOOLS: Tool[] = ['findText', 'findById', 'compareVersions', 'snippets'];
 const DEFAULT_TOOL: Tool = 'findText';
 
-const TOOL_COPY: Record<Tool, { label: MessageKey; reloaded: MessageKey; running: MessageKey }> = {
-  findText: { label: 'tabFindText', running: 'otherJobRunningFindText', reloaded: 'reloadedFindText' },
-  findById: { label: 'tabFindById', running: 'otherJobRunningFindById', reloaded: 'reloadedFindById' },
-  compareVersions: { label: 'tabCompare', running: 'otherJobRunningCompare', reloaded: 'reloadedCompare' },
+const TOOL_LABELS: Record<Tool, MessageKey> = {
+  findText: 'tabFindText',
+  findById: 'tabFindById',
+  compareVersions: 'tabCompare',
+  snippets: 'tabSnippets',
+};
+
+const TOOL_COPY: Record<JobTool, { reloaded: MessageKey; running: MessageKey }> = {
+  findText: { running: 'otherJobRunningFindText', reloaded: 'reloadedFindText' },
+  findById: { running: 'otherJobRunningFindById', reloaded: 'reloadedFindById' },
+  compareVersions: { running: 'otherJobRunningCompare', reloaded: 'reloadedCompare' },
 };
 
 /**
  * A tab runs one job at a time, so another tool's running job blocks this one. (Another tool's finished results are
  * only replaced if the user starts here; each tool says so under its submit button, see ReplacesHint.)
  */
-const blockingTool = (tool: Tool, job: JobState | null): null | Tool =>
-  job?.status === 'running' && job.request.kind !== tool ? job.request.kind : null;
+const blockingTool = (tool: Tool, job: JobState | null): JobTool | null =>
+  tool !== 'snippets' && job?.status === 'running' && job.request.kind !== tool ? job.request.kind : null;
 
 const DROPLET_HOME = 'https://app.droplet.io/';
 
@@ -59,7 +70,7 @@ const KEY_STEPS: Partial<Record<string, (index: number) => number>> = {
 
 type TabsProps = {
   onSelect: (tool: Tool) => void;
-  runningTool: null | Tool;
+  runningTool: JobTool | null;
   selected: Tool;
 };
 
@@ -99,7 +110,7 @@ const ToolTabs = ({ onSelect, runningTool, selected }: TabsProps) => {
               onSelect(tool);
             }}
           >
-            {t(TOOL_COPY[tool].label)}
+            {t(TOOL_LABELS[tool])}
             {runningTool === tool && (
               <>
                 {' '}
@@ -152,7 +163,7 @@ const App = () => {
 
           <div className="panel-notices">
             {error && <ErrorNotice message={error} tabId={tab.id} onDismiss={dismissError} />}
-            {reload.showReloaded && (
+            {reload.showReloaded && tool !== 'snippets' && (
               <Notice
                 tone="info"
                 actions={
@@ -176,7 +187,7 @@ const App = () => {
                         select(blocker);
                       }}
                     >
-                      {t('otherJobGoTo', [t(TOOL_COPY[blocker].label)])}
+                      {t('otherJobGoTo', [t(TOOL_LABELS[blocker])])}
                     </button>
                     <button type="button" className="button button--text" onClick={cancel}>
                       {t('cancelButton')}
@@ -194,6 +205,8 @@ const App = () => {
               <FindText key={tab.id} tab={tab} job={job} onStart={start} onCancel={cancel} onClear={clear} />
             ) : tool === 'findById' ? (
               <FindById key={tab.id} tab={tab} job={job} onStart={start} onCancel={cancel} />
+            ) : tool === 'snippets' ? (
+              <CodeSnippets />
             ) : (
               <CompareVersions key={tab.id} tab={tab} job={job} onStart={start} onCancel={cancel} onClear={clear} />
             )}

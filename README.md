@@ -1,6 +1,6 @@
 # Droplet Admin Extension
 
-A browser extension for **Chrome** and **Firefox** that adds a side panel to the [Droplet](https://droplet.io) web app with three tools:
+A browser extension for **Chrome** and **Firefox** that adds a side panel to the [Droplet](https://droplet.io) web app with these tools:
 
 - **Find text.** Search every form or dataset in your organization for a piece of text (`findStringInObj`).
   - The object type is picked from the page you're on (`/forms` → Forms, `/datasets` → Datasets), and you can change it with a dropdown.
@@ -11,6 +11,11 @@ A browser extension for **Chrome** and **Firefox** that adds a side panel to the
   - The form is taken from the page you're on (`/forms/:id/edit`), or you can paste a form ID.
   - It starts on the usual question, published version → newest version, and any two versions can be chosen.
   - **Open report** shows the full comparison in its own window, with **Save as PDF** and **Download CSV**.
+- **Snippets.** Save code you use often and **Copy** it to paste into a form's code editor. Available on every Droplet page.
+  - Snippets are kept in `storage.local` in this browser only. They aren't synced, and no API calls are made.
+  - Add, edit and delete them from the panel. Delete asks first.
+  - **Filter** narrows the list by name or code.
+  - **Export** downloads every snippet as a JSON file (names and code only). **Import** adds snippets from such a file, or from a plain JSON array of `{ "name", "code" }`. Snippets already saved with the same name and code are skipped, so importing a file twice changes nothing. Files over 1 MB or with more than 500 snippets are refused.
 
 Every search and lookup result has two buttons:
 
@@ -112,7 +117,7 @@ Listing a form's versions needs the **View** permission on forms; reading the ve
 entrypoints/
   background.ts          relay + per-tab job state, toolbar → side panel
   droplet.content/       runs jobs in the Droplet tab; "show on page" highlight
-  sidepanel/             React UI (App, components/, hooks/)
+  sidepanel/             React UI (App, components/, hooks/); CodeSnippets is the Snippets tool
   report/                the comparison report window: PDF (print) and CSV export
 lib/
   api.ts                 fetch wrapper: envelope parsing, typed ApiError, 401 renew + retry
@@ -121,6 +126,7 @@ lib/
   lookup/objById.ts      findObjById
   compare/               form version comparison: versions.ts (API), documents.ts, json.ts, layout.ts, jsx.ts
   targets.ts             registry of searchable types (add new ones here)
+  snippets.ts            saved code snippets: storage item and pure add/edit/remove helpers
   routes.ts              object type → Droplet app URL
   schemas.ts             zod schemas for the API responses we read
   messages.ts, jobState.ts  typed messaging protocol and pure job-state reducer
@@ -149,13 +155,13 @@ The host lists live in `lib/hosts.ts`. CI fails if a production manifest mention
 
 These justifications can be reused in store submissions.
 
-| Permission                                   | Why                                                                                                                                                                                                         |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `host_permissions: https://app.droplet.io/*` | Runs the content script that performs searches in the user's own Droplet session, and lets the side panel read the active tab's URL to choose the default object type.                                      |
-| `storage`                                    | Remembers the last selected object type (`storage.local`) and keeps the current tab's results while the browser is open (`storage.session`), which is also where the report window reads a comparison from. |
-| `sidePanel` (Chrome only)                    | Shows the tools in Chrome's side panel. Firefox uses `sidebar_action`, which needs no permission.                                                                                                           |
+| Permission                                   | Why                                                                                                                                                                                                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host_permissions: https://app.droplet.io/*` | Runs the content script that performs searches in the user's own Droplet session, and lets the side panel read the active tab's URL to choose the default object type.                                                                    |
+| `storage`                                    | Remembers the last selected object type and your saved code snippets (`storage.local`), and keeps the current tab's results while the browser is open (`storage.session`), which is also where the report window reads a comparison from. |
+| `sidePanel` (Chrome only)                    | Shows the tools in Chrome's side panel. Firefox uses `sidebar_action`, which needs no permission.                                                                                                                                         |
 
-There is no `cookies` permission, no `tabs` permission, no remote code and no analytics.
+There is no `cookies` permission, no `tabs` permission, no remote code and no analytics. **Copy** on a snippet calls `navigator.clipboard.writeText` from a click in the panel, which needs no `clipboardWrite` permission.
 
 ## Code standards
 

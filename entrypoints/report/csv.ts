@@ -1,6 +1,7 @@
 // The comparison as a spreadsheet: one row per change.
 import type { VersionComparison } from '@/lib/compare/types';
 
+import { downloadText } from '@/lib/download';
 import { t } from '@/lib/i18n';
 
 import { CHANGE_LABELS, FIELD_LABELS } from '../sidepanel/labels';
@@ -42,17 +43,7 @@ const csvFileName = ({ form, from, to }: VersionComparison) =>
   `${slug(form.name) || 'form'}-${slug(from.version)}-to-${slug(to.version)}.csv`;
 
 const downloadCsv = (comparison: VersionComparison) => {
-  const url = URL.createObjectURL(new Blob([comparisonCsv(comparison)], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = csvFileName(comparison);
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Give the browser a moment to start the download before the blob is released.
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 10_000);
+  downloadText(csvFileName(comparison), comparisonCsv(comparison), 'text/csv;charset=utf-8');
 };
 
 export { comparisonCsv, csvFileName, downloadCsv };

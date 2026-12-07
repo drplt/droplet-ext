@@ -157,7 +157,8 @@ a:hover {
 /* Tool switcher: a neutral segmented control, so the one filled button below stays the loudest thing. */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
   padding: 3px;
   margin-bottom: 20px;
@@ -207,11 +208,11 @@ a:hover {
   background: var(--primary);
 }
 
-/* At 200% zoom the three labels can't fit on one line each; let them wrap rather than overlap. */
+/* At 200% zoom the labels can't fit on one line each; let them wrap rather than overlap. */
 @media (max-width: 259px) {
-  /* Content-sized columns: equal thirds are too narrow for "Compare" at this width. */
+  /* Content-sized columns: equal shares are too narrow for "Compare" at this width. */
   .tabs {
-    grid-template-columns: repeat(3, auto);
+    grid-auto-columns: auto;
     justify-content: space-between;
   }
 
@@ -342,7 +343,35 @@ select:disabled {
   cursor: not-allowed;
 }
 
-input::placeholder {
+textarea {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+textarea:hover {
+  border-color: var(--text);
+}
+
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+  border-color: var(--primary);
+}
+
+.code-input {
+  min-height: 120px;
+  font: var(--fs-meta) / 1.5 var(--font-mono);
+  tab-size: 2;
+}
+
+input::placeholder,
+textarea::placeholder {
   color: var(--muted);
 }
 
@@ -999,4 +1028,41 @@ mark {
 .notice:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* ── Snippets ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.snippet-editor {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Saved code, as text. Long snippets scroll inside the card rather than pushing the rest of the list away. */
+.code-snippet {
+  max-height: 9.5em;
+  margin: 8px 0 4px;
+  padding: 8px 10px;
+  overflow: auto;
+  background: var(--neutral-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: var(--fs-meta) / 1.5 var(--font-mono);
+  white-space: pre;
+  tab-size: 2;
+}
+
+.snippet-toolbar {
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.button--danger {
+  color: var(--danger-text);
+}
+
+.button--danger:hover {
+  background: var(--danger-soft);
 }
