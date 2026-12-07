@@ -43,6 +43,10 @@ const renderApp = async (initial: PanelUpdate) => {
   })) as never);
   render(<App />);
   await screen.findByRole('tablist');
+  // The port connects in an effect after the first render; emitting before it subscribes would drop the update.
+  await vi.waitFor(() => {
+    expect(sent).toContainEqual({ type: 'subscribe', tabId: TAB.id });
+  });
   emit(initial);
   return { emit, sent };
 };
